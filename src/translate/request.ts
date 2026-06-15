@@ -50,10 +50,9 @@ function toInputItems(messages: ChatMessage[]): unknown[] {
       continue;
     }
 
-    const role = msg.role === "system" ? "system" : "user";
     items.push({
       type: "message",
-      role,
+      role: "user",
       content: [{ type: "input_text", text: messageText(msg.content) }],
     });
   }
@@ -93,9 +92,16 @@ export function toResponsesRequest(req: ChatCompletionRequest, opts: TranslateOp
     ? { effort: opts.model.reasoningEffort, summary: "auto" }
     : null;
 
+  const systemTexts = req.messages
+    .filter((m) => m.role === "system")
+    .map((m) => messageText(m.content))
+    .filter(Boolean);
+  const conversation = req.messages.filter((m) => m.role !== "system");
+  const instructions = [opts.instructions, ...systemTexts].filter(Boolean).join("\n\n");
+
   const body: Record<string, unknown> = {
     model: opts.model.upstreamModel,
-    input: toInputItems(req.messages),
+    input: toInputItems(conversation),
     tools,
     tool_choice: req.tools?.length ? toToolChoice(req.tool_choice) : "auto",
     parallel_tool_calls: false,
@@ -106,7 +112,7 @@ export function toResponsesRequest(req: ChatCompletionRequest, opts: TranslateOp
     prompt_cache_key: opts.promptCacheKey,
   };
 
-  if (opts.instructions) body.instructions = opts.instructions;
+  if (instructions) body.instructions = instructions;
 
   return body;
 }
