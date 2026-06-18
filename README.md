@@ -41,6 +41,17 @@ curl http://127.0.0.1:11434/v1/chat/completions \
   -d '{"model":"gpt-5-codex","messages":[{"role":"user","content":"hi"}]}'
 ```
 
+## Examples
+
+`examples/tool-calling.ts` runs a full tool-calling round-trip (request →
+`tool_calls` → execute locally → feed result back → final answer):
+
+```bash
+pnpm dev                                     # in one shell
+node --import tsx examples/tool-calling.ts    # in another
+# SUBPROXY_URL, MODEL, and PROXY_API_KEY are honored via env.
+```
+
 ## Configuration
 
 | Variable | Default | Purpose |
